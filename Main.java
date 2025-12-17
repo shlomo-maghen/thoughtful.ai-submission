@@ -3,7 +3,7 @@ public class Main {
         runTests();
     }
 
-    // all tests assume valid input, and  LxWxH do not overflow int
+    // all tests assume LxWxH does not overflow int
     public static void runTests() {
         String testName = "standard";
         Stack actual = sort(1, 1, 1, 1);
@@ -44,6 +44,13 @@ public class Main {
         actual = sort(250, 250, 250, 20);
         expected = Stack.REJECTED;
         assertTrue(testName, actual, expected);
+
+        testName = "exception thrown, invalid input";
+        try { 
+            sort(-1, 1, 1, 20);
+        } catch(InvalidInputException e) {
+            assertExceptionThrown(testName, e);
+        }
     }
 
     public static void assertTrue(String testName, Stack actual, Stack expected) {
@@ -58,11 +65,27 @@ public class Main {
         }
     }
 
+    public static void assertExceptionThrown(String testName, Exception exception) {
+        if (exception instanceof InvalidInputException) {
+            System.out.printf("PASSED(testName=%s)\n", testName);
+        } else {
+            System.out.printf(
+                "FAILED(testName=%s): actual '%s', expected '%s'\n",
+                testName, exception.getClass().getName(), InvalidInputException.class);
+
+        }
+    }
+
     public static enum Stack {
         STANDARD, SPECIAL, REJECTED;
     }
 
-    public static Stack sort(int width, int height, int length, int mass) {
+    public static Stack sort(int width, int height, int length, int mass)
+            throws InvalidInputException {
+        if (width <= 0 || height <= 0 || length <= 0) {
+            throw new InvalidInputException("Invalid dimensions provided");
+        }
+
         boolean bulky = false, heavy = false;
 
         if (width >= 150 || height >= 150 || length >= 150) {
@@ -84,5 +107,11 @@ public class Main {
             return Stack.SPECIAL;
         }
         return Stack.STANDARD;
+    }
+
+    static class InvalidInputException extends RuntimeException {
+        public InvalidInputException(String message) {
+            super(message);
+        }
     }
 }
